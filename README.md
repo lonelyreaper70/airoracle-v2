@@ -4,24 +4,34 @@
 
 AirOracle V2 is a fresh successor to AirOracle V1. V1 remains separate and untouched.
 
-## Current status
+## Current milestone: Geometry
 
-This repository currently contains a lightweight static landing page so the new Vercel project can deploy.
+The app now includes a browser-based STL inspection workspace:
 
-The CFD solver is **not connected** and the page does not claim to produce simulation results.
+- Import binary or ASCII STL files from the device, or drag and drop them into the viewport.
+- Orbit, pan, and zoom the 3D model.
+- Fit or reset the camera.
+- Toggle wireframe, grid, and axes.
+- Inspect triangle and vertex counts plus raw X, Y, and Z dimensions.
 
-## Planned first milestone
+STL files are parsed locally in the browser and are not uploaded by this viewer. STL does not reliably encode physical units, so displayed dimensions are raw model units.
 
-1. Import an aircraft STL.
-2. Inspect it in a 3D viewport.
-3. Configure wind speed and angle of attack.
-4. Integrate a real CFD solver and visualize computed airflow, velocity, and pressure.
+## What is not implemented yet
 
-Scientific results must be clearly identified as computed, estimated, or unavailable. Decorative airflow animations must never be presented as CFD.
+- Wind-tunnel boundary conditions and airflow setup.
+- CFD meshing or solver integration.
+- Computed pressure, velocity, or streamline results.
+
+The viewer is not a CFD solver. No simulated airflow or engineering results are currently produced.
+
+## Next milestones
+
+1. Wind Tunnel: define the simulation domain and flow conditions.
+2. CFD: integrate a real solver and show computed results with clear solver and convergence information.
 
 ## Deployment
 
-The project currently uses plain static HTML. Import this repository into Vercel and use the default static deployment settings; no build command or framework preset is required.
+This is a static HTML application. Import the repository into Vercel with no build command or framework preset required. Three.js modules are loaded from jsDelivr at runtime.
 
 ## Project
 
