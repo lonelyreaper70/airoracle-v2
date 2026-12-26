@@ -4,9 +4,7 @@
 
 AirOracle V2 is a fresh successor to AirOracle V1. V1 remains separate and untouched.
 
-## Current milestone: Geometry
-
-The app now includes a browser-based STL inspection workspace:
+## Geometry workspace
 
 - Import binary or ASCII STL files from the device, or drag and drop them into the viewport.
 - Orbit, pan, and zoom the 3D model.
@@ -16,27 +14,38 @@ The app now includes a browser-based STL inspection workspace:
 
 STL files are parsed locally in the browser and are not uploaded by this viewer. STL does not reliably encode physical units, so displayed dimensions are raw model units.
 
-## Wind Tunnel milestone: setup preview
+## Wind Tunnel setup
 
-The workspace now includes an initial wind-tunnel setup panel with adjustable inlet speed (1–120 m/s) and angle of attack (-15° to +20°), plus a 3D tunnel-domain wireframe and inlet-direction guide around the imported STL.
+- Adjustable inlet speed: 1–120 m/s.
+- Adjustable angle of attack: -15° to +20°.
+- 3D tunnel-domain wireframe and inlet-direction guide around the imported STL.
 
-This is a geometry/setup preview only. It does not calculate airflow, pressure, lift, drag, or CFD streamlines. The speed control records a test condition but does not yet affect a physical solver.
+The tunnel view is a setup preview; it is not itself a flow solution.
 
-## What is not implemented yet
+## CFD engine — experimental first implementation
 
-- CFD meshing or solver integration.
-- Computed pressure, velocity, lift/drag, or streamline results.
+AirOracle V2 now includes a browser-side, 3D D3Q19 single-relaxation-time lattice-Boltzmann solver in `cfd-worker.js`.
 
-The viewer is not a CFD solver. No simulated airflow or engineering results are currently produced.
+- Voxelizes the imported STL into a coarse Cartesian grid.
+- Computes a 3D velocity field using lattice-Boltzmann streaming and BGK collision.
+- Applies an inlet velocity condition, pressure-reference outlet, and bounce-back no-slip boundaries.
+- Displays a velocity-magnitude field and pressure coefficient (Cp) field.
+- Integrates basic 3D streamlines through the computed velocity field.
+- Runs in a Web Worker so the interface remains responsive.
 
-## Next milestones
+**Current solver limits:** fixed 44 × 28 × 28 grid, 850 iterations, simplified boundary conditions, coarse STL voxelization, and a low-Mach incompressible approximation. The first implementation does not calculate validated lift/drag coefficients, wall shear, turbulence, or mesh-convergence studies. It does not yet expose a convergence-based stopping criterion or adaptive meshing.
 
-1. Wind Tunnel: define the simulation domain and flow conditions.
-2. CFD: integrate a real solver and show computed results with clear solver and convergence information.
+Use a closed, watertight STL with a sensible orientation and confirm the model units before running. Results are for learning and qualitative exploration only; they are not validated engineering predictions and must not be used to certify or release an aircraft design.
+
+## Roadmap
+
+1. Geometry: STL inspection.
+2. Wind Tunnel: simulation domain and flow conditions.
+3. CFD: improve voxelization, solver stability, convergence monitoring, force integration, and validation against benchmark cases.
 
 ## Deployment
 
-This is a static HTML application. Import the repository into Vercel with no build command or framework preset required. Three.js modules are loaded from jsDelivr at runtime.
+This is a static HTML application. Import the repository into Vercel with no build command or framework preset required. Three.js modules are loaded from jsDelivr at runtime. The CFD solver is a local JavaScript Web Worker and requires no server-side compute service.
 
 ## Project
 
