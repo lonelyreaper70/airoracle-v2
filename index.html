@@ -47,7 +47,7 @@
     <aside class="left">
       <div class="section-label">WORKFLOW</div>
       <div class="module active"><span class="n">01</span> Geometry</div>
-      <div class="module"><span class="n">02</span> Wind Tunnel <span style="margin-left:auto;font-size:9px;color:#657b94">NEXT</span></div>
+      <button class="module" id="windModule" style="width:100%;border:0;text-align:left;background:transparent"><span class="n">02</span> Wind Tunnel</button>
       <div class="module"><span class="n">03</span> CFD Results <span style="margin-left:auto;font-size:9px;color:#657b94">NEXT</span></div>
       <div class="side-note"><strong>Geometry first.</strong>Import and inspect your aircraft mesh before setting up a wind-tunnel case.</div>
     </aside>
@@ -65,7 +65,7 @@
       </div>
       <section class="stage" id="stage">
         <canvas id="viewport" aria-label="Interactive 3D model viewport"></canvas>
-        <div class="viewlabel">3D VIEWPORT <span style="color:#4d8cc5">/ PERSPECTIVE</span></div>
+        <div class="viewlabel" id="viewLabel">3D VIEWPORT <span style="color:#4d8cc5">/ PERSPECTIVE</span></div>
         <div class="empty" id="emptyState"><div class="empty-card"><div class="upload-icon">↥</div><h1>Bring your geometry into the tunnel.</h1><p>Import an aircraft or component as an STL file. The model is processed locally in your browser.</p><button class="toolbtn primary" id="emptyOpenBtn">Choose STL file</button><p class="hint">Binary or ASCII STL · File remains on your device</p></div></div>
         <div class="dropmask">DROP STL FILE TO IMPORT</div>
         <div class="viewhelp">Left-drag: orbit &nbsp;·&nbsp; Right-drag: pan &nbsp;·&nbsp; Scroll: zoom</div>
@@ -85,6 +85,13 @@
       <label class="toggle-row">Show grid <input class="toggle" id="gridToggle" type="checkbox" checked></label>
       <label class="toggle-row">Show axes <input class="toggle" id="axesToggle" type="checkbox" checked></label>
       <div class="notice"><b>Units not specified</b>STL files do not reliably store physical units. Dimensions are shown in raw model units; confirm the source units before engineering use.</div>
+      <div class="section-label" style="margin:25px 0 7px">WIND TUNNEL SETUP</div>
+      <div class="stat"><span>Wind speed</span><strong><span id="speedValue">30</span> m/s</strong></div>
+      <input id="speedSlider" type="range" min="1" max="120" value="30" style="width:100%;accent-color:#55aaff;margin:9px 0 16px">
+      <div class="stat"><span>Angle of attack</span><strong><span id="aoaValue">0</span>°</strong></div>
+      <input id="aoaSlider" type="range" min="-15" max="20" value="0" style="width:100%;accent-color:#55aaff;margin:9px 0 16px">
+      <button class="toolbtn primary" id="tunnelBtn" style="width:100%;margin-top:8px">Show tunnel domain</button>
+      <div class="notice" style="margin-top:12px"><b>Setup preview only</b>The tunnel and inlet direction are visual guides. No airflow physics or CFD has been calculated.</div>
     </aside>
   </div>
 </div>
@@ -111,7 +118,7 @@ const key=new THREE.DirectionalLight(0xffffff,2.4);key.position.set(5,8,6);scene
 const fill=new THREE.DirectionalLight(0x5a9ddd,1.1);fill.position.set(-6,2,-5);scene.add(fill);
 const grid=new THREE.GridHelper(20,20,0x36516d,0x20354b);grid.position.y=-.015;scene.add(grid);
 const axes=new THREE.AxesHelper(2.5);scene.add(axes);
-let model=null,modelMaterial=null,wire=false,modelSize=1;
+let model=null,modelMaterial=null,wire=false,modelSize=1,tunnelGroup=null;
 const loader=new STLLoader();
 const $=id=>document.getElementById(id);
 function setStatus(message,ok=false){$("statusText").textContent=message;$("statusDot").style.background=ok?"#69c99a":"#d8a95b";}
@@ -130,7 +137,7 @@ function fitModel(){
  axes.scale.setScalar(Math.max(1,maxDim/2.5));
  modelSize=maxDim;
 }
-function clearModel(){if(model){scene.remove(model);model.geometry.dispose();model.material.dispose();model=null;}}
+function clearModel(){if(model){scene.remove(model);model.geometry.dispose();model.material.dispose();model=null;} if(tunnelGroup){scene.remove(tunnelGroup);tunnelGroup.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material)o.material.dispose();});tunnelGroup=null;}}
 function loadFile(file){
  if(!file)return;
  if(!file.name.toLowerCase().endsWith(".stl")){setStatus("UNSUPPORTED FILE — CHOOSE STL");return;}
@@ -159,6 +166,25 @@ function loadFile(file){
  reader.readAsArrayBuffer(file);
 }
 function openPicker(){$("fileInput").click();}
+function buildTunnel(){
+ if(!model){setStatus("IMPORT STL BEFORE WIND TUNNEL SETUP");return;}
+ if(tunnelGroup){scene.remove(tunnelGroup);tunnelGroup.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material)o.material.dispose();});}
+ tunnelGroup=new THREE.Group();
+ const box=new THREE.Box3().setFromObject(model),size=box.getSize(new THREE.Vector3()),center=box.getCenter(new THREE.Vector3());
+ const span=Math.max(size.x,size.y,size.z,1),length=span*4.5,width=span*2.8,height=span*2.8;
+ const frame=new THREE.BoxGeometry(length,width,height);const edges=new THREE.EdgesGeometry(frame);const cage=new THREE.LineSegments(edges,new THREE.LineBasicMaterial({color:0x3c709c,transparent:true,opacity:.48}));cage.position.copy(center);tunnelGroup.add(cage);
+ const aoa=Number($("aoaSlider").value)*Math.PI/180;
+ const direction=new THREE.Vector3(Math.cos(aoa),Math.sin(aoa),0).normalize();
+ const start=center.clone().addScaledVector(direction,-length*.43);
+ const arrow=new THREE.ArrowHelper(direction,start,span*.8,0x63b9ff,span*.18,span*.1);tunnelGroup.add(arrow);
+ const inlet=new THREE.Mesh(new THREE.PlaneGeometry(width*.72,height*.72),new THREE.MeshBasicMaterial({color:0x3c9fe8,transparent:true,opacity:.055,side:THREE.DoubleSide}));inlet.position.copy(start);inlet.quaternion.setFromUnitVectors(new THREE.Vector3(1,0,0),direction);tunnelGroup.add(inlet);
+ scene.add(tunnelGroup);$("viewLabel").innerHTML='WIND TUNNEL <span style="color:#4d8cc5">/ DOMAIN PREVIEW</span>';
+ setStatus("WIND TUNNEL DOMAIN PREVIEW",true);
+}
+$("windModule").addEventListener("click",buildTunnel);
+$("tunnelBtn").addEventListener("click",buildTunnel);
+$("speedSlider").addEventListener("input",e=>{$("speedValue").textContent=e.target.value;});
+$("aoaSlider").addEventListener("input",e=>{$("aoaValue").textContent=e.target.value;if(tunnelGroup)buildTunnel();});
 $("openBtn").addEventListener("click",openPicker);$("mobileOpenBtn").addEventListener("click",openPicker);$("emptyOpenBtn").addEventListener("click",openPicker);
 $("fileInput").addEventListener("change",e=>{loadFile(e.target.files[0]);e.target.value="";});
 $("fitBtn").addEventListener("click",fitModel);
