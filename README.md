@@ -16,11 +16,16 @@ The app now includes a browser-based STL inspection workspace:
 
 STL files are parsed locally in the browser and are not uploaded by this viewer. STL does not reliably encode physical units, so displayed dimensions are raw model units.
 
+## Wind Tunnel milestone: setup preview
+
+The workspace now includes an initial wind-tunnel setup panel with adjustable inlet speed (1–120 m/s) and angle of attack (-15° to +20°), plus a 3D tunnel-domain wireframe and inlet-direction guide around the imported STL.
+
+This is a geometry/setup preview only. It does not calculate airflow, pressure, lift, drag, or CFD streamlines. The speed control records a test condition but does not yet affect a physical solver.
+
 ## What is not implemented yet
 
-- Wind-tunnel boundary conditions and airflow setup.
 - CFD meshing or solver integration.
-- Computed pressure, velocity, or streamline results.
+- Computed pressure, velocity, lift/drag, or streamline results.
 
 The viewer is not a CFD solver. No simulated airflow or engineering results are currently produced.
 
