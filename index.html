@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#080d17" />
   <meta name="description" content="AirOracle V2 — experimental aerospace geometry and CFD workbench." />
-  <title>AirOracle V2 — Geometry</title>
+  <title>AirOracle V2 — CFD Workbench</title>
   <style>
     :root{color-scheme:dark;font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;background:#080d17;color:#e8f0fc;font-synthesis:none}
     *{box-sizing:border-box}body{margin:0;min-height:100vh;background:#080d17}button{font:inherit;color:inherit;cursor:pointer}
@@ -28,7 +28,7 @@
     .panel-title{font-size:12px;font-weight:800;letter-spacing:.08em;margin:4px 0 17px}.filebox{border:1px solid #27394e;background:#0e1a29;border-radius:9px;padding:11px;margin-bottom:21px}.filebox .filename{font-size:11px;color:#d7e5f5;overflow-wrap:anywhere}.muted{color:#71869f;font-size:10px;margin-top:5px}
     .stat{padding:11px 0;border-bottom:1px solid #1b2b3d;display:flex;justify-content:space-between;gap:8px;font-size:11px}.stat span:first-child{color:#8194aa}.stat strong{font-weight:650;color:#d2dfef;text-align:right;overflow-wrap:anywhere}
     .toggle-row{display:flex;align-items:center;justify-content:space-between;font-size:11px;color:#a8b8ca;padding:12px 0;border-bottom:1px solid #1b2b3d}.toggle{appearance:none;width:30px;height:17px;border-radius:20px;background:#29394c;position:relative;cursor:pointer}.toggle:before{content:"";position:absolute;width:11px;height:11px;top:3px;left:3px;border-radius:50%;background:#b5c2d0;transition:.15s}.toggle:checked{background:#1e6da9}.toggle:checked:before{left:16px;background:white}
-    .notice{margin-top:20px;border:1px solid #51432d;background:#1b1915;border-radius:9px;padding:11px;color:#bca77e;font-size:10px;line-height:1.6}.notice b{display:block;color:#e4c78e;margin-bottom:4px}
+    .cfd-readout{margin-top:12px;border:1px solid #29445e;background:#0d1c2b;border-radius:9px;padding:11px;font-size:10px;line-height:1.55;color:#8fa8c2}.cfd-readout b{display:block;color:#cde5fb;margin-bottom:4px}.cfd-metric{display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid #203449}.cfd-metric strong{color:#d6e7f7;font-variant-numeric:tabular-nums}.notice{margin-top:20px;border:1px solid #51432d;background:#1b1915;border-radius:9px;padding:11px;color:#bca77e;font-size:10px;line-height:1.6}.notice b{display:block;color:#e4c78e;margin-bottom:4px}
     #fileInput{display:none}.mobile-upload{display:none}
     @media(max-width:900px){.layout{grid-template-columns:190px minmax(0,1fr)}.right{display:none}}
     @media(max-width:620px){.app{grid-template-rows:54px 1fr}.layout{grid-template-columns:1fr}.left{display:none}.crumb{display:none}.toolbar{padding:0 9px}.toolbtn{padding:7px 8px;font-size:10px}.headright .pill{display:none}.brand{font-size:11px}.viewhelp{max-width:85%;line-height:1.5}.mobile-upload{display:inline-flex}}
@@ -48,7 +48,7 @@
       <div class="section-label">WORKFLOW</div>
       <div class="module active"><span class="n">01</span> Geometry</div>
       <button class="module" id="windModule" style="width:100%;border:0;text-align:left;background:transparent"><span class="n">02</span> Wind Tunnel</button>
-      <div class="module"><span class="n">03</span> CFD Results <span style="margin-left:auto;font-size:9px;color:#657b94">NEXT</span></div>
+      <button class="module" id="cfdModule" style="width:100%;border:0;text-align:left;background:transparent"><span class="n">03</span> CFD Results</button>
       <div class="side-note"><strong>Geometry first.</strong>Import and inspect your aircraft mesh before setting up a wind-tunnel case.</div>
     </aside>
     <main class="workspace">
@@ -58,7 +58,7 @@
           <button class="toolbtn mobile-upload" id="mobileOpenBtn">＋ STL</button>
         </div>
         <div class="toolgroup">
-          <button class="toolbtn" id="fitBtn" disabled>Fit model</button>
+          <button class="toolbtn primary" id="runCfdTopBtn" disabled>Run CFD</button><button class="toolbtn" id="fitBtn" disabled>Fit model</button>
           <button class="toolbtn" id="wireBtn" disabled>Wireframe</button>
           <button class="toolbtn" id="resetBtn" disabled>Reset view</button>
         </div>
@@ -92,6 +92,16 @@
       <input id="aoaSlider" type="range" min="-15" max="20" value="0" style="width:100%;accent-color:#55aaff;margin:9px 0 16px">
       <button class="toolbtn primary" id="tunnelBtn" style="width:100%;margin-top:8px">Show tunnel domain</button>
       <div class="notice" style="margin-top:12px"><b>Setup preview only</b>The tunnel and inlet direction are visual guides. No airflow physics or CFD has been calculated.</div>
+      <div class="section-label" style="margin:25px 0 7px">CFD SOLVER</div>
+      <button class="toolbtn primary" id="runCfdBtn" style="width:100%" disabled>Run 3D CFD</button>
+      <div class="cfd-readout" id="cfdReadout"><b>Solver not started</b>Import a closed, watertight STL mesh, set the inlet conditions, then run the experimental 3D lattice-Boltzmann solver.</div>
+      <div id="cfdMetrics" style="display:none">
+        <div class="cfd-metric"><span>Peak velocity</span><strong id="peakVelocity">—</strong></div>
+        <div class="cfd-metric"><span>Iterations</span><strong>850</strong></div>
+        <div class="cfd-metric"><span>Grid</span><strong>44 × 28 × 28</strong></div>
+        <div class="cfd-metric"><span>Pressure field</span><strong>Coefficient (Cp)</strong></div>
+        <label class="toggle-row">Show streamlines <input class="toggle" id="streamToggle" type="checkbox" checked></label>
+      </div>
     </aside>
   </div>
 </div>
@@ -122,7 +132,7 @@ let model=null,modelMaterial=null,wire=false,modelSize=1,tunnelGroup=null;
 const loader=new STLLoader();
 const $=id=>document.getElementById(id);
 function setStatus(message,ok=false){$("statusText").textContent=message;$("statusDot").style.background=ok?"#69c99a":"#d8a95b";}
-function setButtons(enabled){["fitBtn","wireBtn","resetBtn"].forEach(id=>$(id).disabled=!enabled);}
+function setButtons(enabled){["fitBtn","wireBtn","resetBtn","runCfdBtn","runCfdTopBtn"].forEach(id=>$(id).disabled=!enabled);}
 function formatNumber(n){if(!Number.isFinite(n))return "—";return n.toLocaleString("en-US",{maximumFractionDigits:4});}
 function fitModel(){
  if(!model)return;
@@ -195,6 +205,84 @@ $("axesToggle").addEventListener("change",e=>axes.visible=e.target.checked);
 ["dragenter","dragover"].forEach(type=>stage.addEventListener(type,e=>{e.preventDefault();stage.classList.add("dragging");}));
 ["dragleave","drop"].forEach(type=>stage.addEventListener(type,e=>{e.preventDefault();stage.classList.remove("dragging");}));
 stage.addEventListener("drop",e=>loadFile(e.dataTransfer.files[0]));
+
+let cfdWorker=null,cfdResultGroup=null,lastCfdResult=null;
+function clearCfdVisuals(){if(cfdResultGroup){scene.remove(cfdResultGroup);cfdResultGroup.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material)o.material.dispose();});cfdResultGroup=null;}}
+function runCFD(){
+ if(!model){setStatus("IMPORT STL BEFORE RUNNING CFD");return;}
+ if(cfdWorker)cfdWorker.terminate();
+ clearCfdVisuals();lastCfdResult=null;
+ $("cfdMetrics").style.display="none";
+ $("cfdReadout").innerHTML="<b>Meshing and solving…</b>Voxelizing the imported STL and iterating the 3D D3Q19 lattice-Boltzmann flow field. Keep this tab open.";
+ $("runCfdBtn").disabled=true;$("runCfdTopBtn").disabled=true;
+ setStatus("CFD SOLVER RUNNING");
+ const geometry=model.geometry,positions=geometry.attributes.position.array;
+ const box=new THREE.Box3().setFromObject(model);
+ const bounds={min:[box.min.x,box.min.y,box.min.z],max:[box.max.x,box.max.y,box.max.z]};
+ cfdWorker=new Worker("./cfd-worker.js");
+ cfdWorker.onmessage=({data})=>{
+  if(data.type==="progress"){
+   $("cfdReadout").innerHTML="<b>Solver running · "+data.step+" / "+data.total+"</b>3D flow field is being computed in a background worker.";
+   return;
+  }
+  if(data.type==="done"){
+   lastCfdResult=data;renderCFDResults(data);
+   $("runCfdBtn").disabled=false;$("runCfdTopBtn").disabled=false;
+   $("cfdMetrics").style.display="block";
+   $("peakVelocity").textContent=data.maxVelocity.toFixed(2)+" m/s";
+   $("cfdReadout").innerHTML="<b>Solver finished · 850 iterations</b>Computed velocity and pressure-coefficient fields are displayed in the viewport. This coarse educational model is not validated for engineering design.";
+   $("viewLabel").innerHTML='CFD RESULTS <span style="color:#4d8cc5">/ VELOCITY FIELD</span>';
+   setStatus("CFD FIELD COMPUTED",true);
+   cfdWorker.terminate();cfdWorker=null;
+  }
+ };
+ cfdWorker.onerror=err=>{
+  console.error(err);$("runCfdBtn").disabled=false;$("runCfdTopBtn").disabled=false;
+  $("cfdReadout").innerHTML="<b>Solver error</b>The CFD worker stopped unexpectedly. Check the browser console and verify that the STL is closed and valid.";
+  setStatus("CFD SOLVER ERROR");
+  cfdWorker.terminate();cfdWorker=null;
+ };
+ cfdWorker.postMessage({positions:new Float32Array(positions),bounds,speed:Number($("speedSlider").value),aoa:Number($("aoaSlider").value)});
+}
+function renderCFDResults(r){
+ clearCfdVisuals();const group=new THREE.Group();cfdResultGroup=group;scene.add(group);
+ const {nx,ny,nz,xmin,ymin,zmin,sx,sy,sz,velocity,mask}=r;
+ const pts=[],cols=[];
+ const color=new THREE.Color();
+ for(let z=1;z<nz-1;z+=1)for(let y=1;y<ny-1;y+=1)for(let x=1;x<nx-1;x+=1){
+  const n=(z*ny+y)*nx+x;if(!mask[n]||((x+y+z)%2))continue;
+  const vx=velocity[3*n],vy=velocity[3*n+1],vz=velocity[3*n+2],v=Math.hypot(vx,vy,vz);
+  pts.push(xmin+x*sx,ymin+y*sy,zmin+z*sz);
+  const t=Math.min(1,v/Math.max(r.maxVelocity,1));color.setHSL(.62-.58*t,.88,.52);cols.push(color.r,color.g,color.b);
+ }
+ const pg=new THREE.BufferGeometry();pg.setAttribute("position",new THREE.Float32BufferAttribute(pts,3));pg.setAttribute("color",new THREE.Float32BufferAttribute(cols,3));
+ group.add(new THREE.Points(pg,new THREE.PointsMaterial({size:Math.max(sx,sy,sz)*.19,vertexColors:true,transparent:true,opacity:.88,sizeAttenuation:true})));
+ const lineGroup=new THREE.Group();group.add(lineGroup);group.userData.lineGroup=lineGroup;
+ function sample(x,y,z){
+  const ix=Math.round((x-xmin)/sx),iy=Math.round((y-ymin)/sy),iz=Math.round((z-zmin)/sz);
+  if(ix<1||ix>=nx-1||iy<1||iy>=ny-1||iz<1||iz>=nz-1)return null;
+  const n=(iz*ny+iy)*nx+ix;if(!mask[n])return null;
+  return [velocity[3*n],velocity[3*n+1],velocity[3*n+2]];
+ }
+ const b=new THREE.Box3().setFromObject(model),span=Math.max(b.max.x-b.min.x,b.max.y-b.min.y,b.max.z-b.min.z,1);
+ for(let k=0;k<13;k++){
+  let p=new THREE.Vector3(xmin+sx*1.5,ymin+sy*(3+k*(ny-6)/12),zmin+sz*(3+(k%4)*(nz-6)/4));
+  const arr=[];
+  for(let step=0;step<150;step++){
+   const v=sample(p.x,p.y,p.z);if(!v)break;
+   arr.push(p.x,p.y,p.z);
+   const m=Math.hypot(...v)||1;p.add(new THREE.Vector3(v[0]/m,v[1]/m,v[2]/m).multiplyScalar(Math.min(sx,sy,sz)*.72));
+   if(p.x>xmin+(nx-2)*sx)break;
+  }
+  if(arr.length>6){const g=new THREE.BufferGeometry();g.setAttribute("position",new THREE.Float32BufferAttribute(arr,3));lineGroup.add(new THREE.Line(g,new THREE.LineBasicMaterial({color:0xd7f1ff,transparent:true,opacity:.8}))); }
+ }
+ $("streamToggle").checked=true;
+}
+$("runCfdBtn").addEventListener("click",runCFD);
+$("runCfdTopBtn").addEventListener("click",runCFD);
+$("cfdModule").addEventListener("click",runCFD);
+$("streamToggle").addEventListener("change",e=>{if(cfdResultGroup&&cfdResultGroup.userData.lineGroup)cfdResultGroup.userData.lineGroup.visible=e.target.checked;});
+
 const resize=new ResizeObserver(()=>{const w=stage.clientWidth,h=stage.clientHeight;if(!w||!h)return;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();});
 resize.observe(stage);
 function animate(){requestAnimationFrame(animate);controls.update();renderer.render(scene,camera);}
