@@ -4,50 +4,175 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#080d17" />
-  <meta name="description" content="AirOracle V2 — an experimental 3D aerospace aerodynamics workbench." />
-  <title>AirOracle V2 — Aerospace CFD Workbench</title>
+  <meta name="description" content="AirOracle V2 — experimental aerospace geometry and CFD workbench." />
+  <title>AirOracle V2 — Geometry</title>
   <style>
-    :root { color-scheme: dark; font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; background: #080d17; color: #edf3ff; }
-    * { box-sizing: border-box; }
-    body { margin: 0; min-height: 100vh; background: radial-gradient(ellipse at 75% 10%, #123052 0, transparent 42%), #080d17; }
-    main { width: min(920px, calc(100% - 40px)); margin: 0 auto; padding: 72px 0 48px; }
-    .top { display:flex; align-items:center; justify-content:space-between; gap:16px; }
-    .brand { font-size: 14px; font-weight: 750; letter-spacing: .16em; text-transform: uppercase; }
-    .tag { border:1px solid #34506d; color:#9ecbff; border-radius:999px; padding:7px 11px; font-size:11px; letter-spacing:.12em; font-weight:700; }
-    .hero { padding: clamp(76px, 13vw, 140px) 0 72px; max-width:760px; }
-    .eyebrow { color:#80baff; font-size:12px; font-weight:700; letter-spacing:.2em; text-transform:uppercase; }
-    h1 { font-size:clamp(48px, 9vw, 88px); line-height:.98; letter-spacing:-.065em; margin:20px 0 24px; }
-    h1 span { color:#78b8ff; }
-    .lead { color:#aab9cc; font-size:clamp(17px, 2.5vw, 20px); line-height:1.65; max-width:650px; }
-    .status { display:inline-flex; align-items:center; gap:9px; margin-top:28px; padding:11px 14px; border:1px solid #263b53; border-radius:10px; background:#0c1725; color:#d6e7fa; font-size:13px; }
-    .dot { width:8px; height:8px; border-radius:50%; background:#f0b95b; box-shadow:0 0 14px #f0b95b88; }
-    .panel { display:grid; grid-template-columns:repeat(3,1fr); gap:1px; border:1px solid #23364c; border-radius:16px; overflow:hidden; background:#23364c; }
-    .item { background:#0c1421; padding:22px; min-height:132px; }
-    .num { color:#6daeff; font-size:11px; letter-spacing:.15em; font-weight:800; }
-    .item h2 { font-size:16px; margin:12px 0 7px; }
-    .item p { color:#91a2b8; font-size:13px; line-height:1.55; margin:0; }
-    footer { margin-top:64px; padding-top:20px; border-top:1px solid #1d2b3d; color:#71839b; font-size:12px; display:flex; justify-content:space-between; gap:16px; flex-wrap:wrap; }
-    @media(max-width:650px){ main{padding-top:30px}.panel{grid-template-columns:1fr}.item{min-height:auto}footer{margin-top:42px} }
+    :root{color-scheme:dark;font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;background:#080d17;color:#e8f0fc;font-synthesis:none}
+    *{box-sizing:border-box}body{margin:0;min-height:100vh;background:#080d17}button{font:inherit;color:inherit;cursor:pointer}
+    .app{height:100vh;min-height:560px;display:grid;grid-template-rows:58px 1fr;overflow:hidden}
+    header{display:flex;align-items:center;justify-content:space-between;padding:0 20px;border-bottom:1px solid #1c2b3e;background:#0b1320;gap:16px}
+    .brand{display:flex;align-items:center;gap:12px;font-size:13px;font-weight:800;letter-spacing:.12em}.mark{width:27px;height:27px;border:1px solid #3974a9;border-radius:8px;display:grid;place-items:center;color:#85c3ff;font-size:13px}
+    .crumb{font-size:12px;color:#8093aa;letter-spacing:.04em}.headright{display:flex;align-items:center;gap:10px}.pill{font-size:10px;letter-spacing:.13em;color:#e8bd72;border:1px solid #58472d;border-radius:99px;padding:6px 9px}
+    .layout{display:grid;grid-template-columns:245px minmax(0,1fr) 250px;min-height:0}
+    aside{background:#0b1320;min-height:0;overflow:auto}.left{border-right:1px solid #1c2b3e;padding:18px 14px}.right{border-left:1px solid #1c2b3e;padding:18px 15px}
+    .section-label{font-size:10px;font-weight:800;letter-spacing:.16em;color:#71859e;margin:5px 8px 13px}.module{display:flex;align-items:center;gap:11px;padding:11px 10px;border-radius:9px;color:#8ea1b8;font-size:13px;margin-bottom:4px}.module.active{background:#10253a;color:#b9dcff;border:1px solid #234a6d}.module .n{font-size:10px;color:#6eaee9;font-weight:800}
+    .side-note{margin:24px 7px 0;padding:12px;border:1px solid #26384d;border-radius:10px;color:#8295ad;font-size:11px;line-height:1.6}.side-note strong{display:block;color:#c6d7ea;font-size:11px;margin-bottom:4px}
+    .workspace{display:grid;grid-template-rows:52px minmax(0,1fr) 34px;min-width:0;min-height:0;background:#080f1a}
+    .toolbar{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:0 15px;border-bottom:1px solid #1c2b3e;background:#0b1320}.toolgroup{display:flex;align-items:center;gap:7px}.toolbtn{border:1px solid #293b50;background:#101c2b;padding:7px 10px;border-radius:7px;font-size:11px;color:#b9c8da}.toolbtn:hover{border-color:#4c83b4;background:#14263a}.toolbtn.primary{background:#1765a3;border-color:#2679bb;color:white;font-weight:700}.toolbtn:disabled{opacity:.35;cursor:not-allowed}
+    .stage{position:relative;min-height:0;overflow:hidden;background:radial-gradient(ellipse at 50% 44%,#14263a 0,#0a1421 48%,#080f1a 100%)}#viewport{position:absolute;inset:0;width:100%;height:100%;display:block}
+    .empty{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none}.empty-card{max-width:390px;text-align:center;padding:25px 28px;border:1px dashed #38516c;border-radius:16px;background:#0b1725dd;pointer-events:auto}.upload-icon{width:48px;height:48px;border:1px solid #315a7d;border-radius:14px;display:grid;place-items:center;margin:0 auto 15px;color:#8cc8ff;font-size:22px}.empty h1{font-size:19px;margin:0 0 9px}.empty p{font-size:12px;line-height:1.65;color:#8fa2b9;margin:0 0 17px}.empty .toolbtn{font-size:12px;padding:9px 15px}.hint{margin-top:12px!important;font-size:10px!important;color:#687f99!important}
+    .dropmask{display:none;position:absolute;inset:12px;border:2px dashed #65b7ff;border-radius:15px;background:#0b2945cc;z-index:4;place-items:center;color:#d5ecff;font-weight:700;font-size:16px;pointer-events:none}.stage.dragging .dropmask{display:grid}
+    .viewlabel{position:absolute;top:13px;left:15px;font-size:10px;letter-spacing:.12em;color:#7e94ad;background:#0a1421bb;padding:7px 9px;border:1px solid #25394e;border-radius:6px;pointer-events:none}
+    .viewhelp{position:absolute;bottom:13px;left:15px;color:#7389a2;font-size:10px;background:#0a1421bb;padding:7px 9px;border-radius:6px;pointer-events:none}
+    .statusbar{display:flex;align-items:center;justify-content:space-between;padding:0 14px;border-top:1px solid #1c2b3e;color:#71859d;font-size:10px;letter-spacing:.04em}.statusleft{display:flex;align-items:center;gap:8px}.statusdot{width:6px;height:6px;border-radius:50%;background:#d8a95b}
+    .panel-title{font-size:12px;font-weight:800;letter-spacing:.08em;margin:4px 0 17px}.filebox{border:1px solid #27394e;background:#0e1a29;border-radius:9px;padding:11px;margin-bottom:21px}.filebox .filename{font-size:11px;color:#d7e5f5;overflow-wrap:anywhere}.muted{color:#71869f;font-size:10px;margin-top:5px}
+    .stat{padding:11px 0;border-bottom:1px solid #1b2b3d;display:flex;justify-content:space-between;gap:8px;font-size:11px}.stat span:first-child{color:#8194aa}.stat strong{font-weight:650;color:#d2dfef;text-align:right;overflow-wrap:anywhere}
+    .toggle-row{display:flex;align-items:center;justify-content:space-between;font-size:11px;color:#a8b8ca;padding:12px 0;border-bottom:1px solid #1b2b3d}.toggle{appearance:none;width:30px;height:17px;border-radius:20px;background:#29394c;position:relative;cursor:pointer}.toggle:before{content:"";position:absolute;width:11px;height:11px;top:3px;left:3px;border-radius:50%;background:#b5c2d0;transition:.15s}.toggle:checked{background:#1e6da9}.toggle:checked:before{left:16px;background:white}
+    .notice{margin-top:20px;border:1px solid #51432d;background:#1b1915;border-radius:9px;padding:11px;color:#bca77e;font-size:10px;line-height:1.6}.notice b{display:block;color:#e4c78e;margin-bottom:4px}
+    #fileInput{display:none}.mobile-upload{display:none}
+    @media(max-width:900px){.layout{grid-template-columns:190px minmax(0,1fr)}.right{display:none}}
+    @media(max-width:620px){.app{grid-template-rows:54px 1fr}.layout{grid-template-columns:1fr}.left{display:none}.crumb{display:none}.toolbar{padding:0 9px}.toolbtn{padding:7px 8px;font-size:10px}.headright .pill{display:none}.brand{font-size:11px}.viewhelp{max-width:85%;line-height:1.5}.mobile-upload{display:inline-flex}}
   </style>
+  <script type="importmap">
+    {"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.182.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.182.0/examples/jsm/"}}
+  </script>
 </head>
 <body>
-  <main>
-    <div class="top">
-      <div class="brand">AutoMagika / AirOracle</div>
-      <div class="tag">V2 · EXPERIMENTAL</div>
-    </div>
-    <section class="hero">
-      <div class="eyebrow">3D Aerospace Workbench</div>
-      <h1>Understand the air.<br /><span>Engineer the flight.</span></h1>
-      <p class="lead">AirOracle V2 is an experimental workspace for exploring aircraft aerodynamics. Import an STL model, configure a virtual wind tunnel, and inspect simulation results in 3D.</p>
-      <div class="status"><span class="dot"></span> Under development — CFD solver not connected yet</div>
-    </section>
-    <section class="panel" aria-label="Planned capabilities">
-      <article class="item"><div class="num">01 / GEOMETRY</div><h2>Import an aircraft</h2><p>Bring your own STL model into a navigable 3D viewport.</p></article>
-      <article class="item"><div class="num">02 / WIND TUNNEL</div><h2>Set the conditions</h2><p>Configure airflow speed and angle of attack for a test case.</p></article>
-      <article class="item"><div class="num">03 / CFD RESULTS</div><h2>Study the flow</h2><p>Visualize computed pressure, velocity, and airflow around the model when the solver is integrated.</p></article>
-    </section>
-    <footer><span>AirOracle V2 · AutoMagika Industries</span><span>Experimental software. No validated simulation results yet.</span></footer>
-  </main>
+<div class="app">
+  <header>
+    <div class="brand"><span class="mark">AO</span><span>AIRORACLE <span style="color:#6eaee9">/ V2</span></span><span class="crumb">— GEOMETRY WORKSPACE</span></div>
+    <div class="headright"><span class="pill">EXPERIMENTAL</span><span style="font-size:10px;color:#71869f">AUTOMAGIKA INDUSTRIES</span></div>
+  </header>
+  <div class="layout">
+    <aside class="left">
+      <div class="section-label">WORKFLOW</div>
+      <div class="module active"><span class="n">01</span> Geometry</div>
+      <div class="module"><span class="n">02</span> Wind Tunnel <span style="margin-left:auto;font-size:9px;color:#657b94">NEXT</span></div>
+      <div class="module"><span class="n">03</span> CFD Results <span style="margin-left:auto;font-size:9px;color:#657b94">NEXT</span></div>
+      <div class="side-note"><strong>Geometry first.</strong>Import and inspect your aircraft mesh before setting up a wind-tunnel case.</div>
+    </aside>
+    <main class="workspace">
+      <div class="toolbar">
+        <div class="toolgroup">
+          <button class="toolbtn primary" id="openBtn">＋ Import STL</button>
+          <button class="toolbtn mobile-upload" id="mobileOpenBtn">＋ STL</button>
+        </div>
+        <div class="toolgroup">
+          <button class="toolbtn" id="fitBtn" disabled>Fit model</button>
+          <button class="toolbtn" id="wireBtn" disabled>Wireframe</button>
+          <button class="toolbtn" id="resetBtn" disabled>Reset view</button>
+        </div>
+      </div>
+      <section class="stage" id="stage">
+        <canvas id="viewport" aria-label="Interactive 3D model viewport"></canvas>
+        <div class="viewlabel">3D VIEWPORT <span style="color:#4d8cc5">/ PERSPECTIVE</span></div>
+        <div class="empty" id="emptyState"><div class="empty-card"><div class="upload-icon">↥</div><h1>Bring your geometry into the tunnel.</h1><p>Import an aircraft or component as an STL file. The model is processed locally in your browser.</p><button class="toolbtn primary" id="emptyOpenBtn">Choose STL file</button><p class="hint">Binary or ASCII STL · File remains on your device</p></div></div>
+        <div class="dropmask">DROP STL FILE TO IMPORT</div>
+        <div class="viewhelp">Left-drag: orbit &nbsp;·&nbsp; Right-drag: pan &nbsp;·&nbsp; Scroll: zoom</div>
+      </section>
+      <div class="statusbar"><div class="statusleft"><span class="statusdot" id="statusDot"></span><span id="statusText">WAITING FOR GEOMETRY</span></div><span id="renderText">3D ENGINE INITIALIZING</span></div>
+    </main>
+    <aside class="right">
+      <div class="panel-title">MODEL INSPECTOR</div>
+      <div class="filebox"><div class="filename" id="fileName">No model loaded</div><div class="muted" id="fileType">Import an STL to inspect geometry</div></div>
+      <div class="section-label" style="margin-left:0">GEOMETRY</div>
+      <div class="stat"><span>Triangles</span><strong id="triangles">—</strong></div>
+      <div class="stat"><span>Vertices</span><strong id="vertices">—</strong></div>
+      <div class="stat"><span>Dimensions X</span><strong id="dimX">—</strong></div>
+      <div class="stat"><span>Dimensions Y</span><strong id="dimY">—</strong></div>
+      <div class="stat"><span>Dimensions Z</span><strong id="dimZ">—</strong></div>
+      <div class="section-label" style="margin:25px 0 7px">DISPLAY</div>
+      <label class="toggle-row">Show grid <input class="toggle" id="gridToggle" type="checkbox" checked></label>
+      <label class="toggle-row">Show axes <input class="toggle" id="axesToggle" type="checkbox" checked></label>
+      <div class="notice"><b>Units not specified</b>STL files do not reliably store physical units. Dimensions are shown in raw model units; confirm the source units before engineering use.</div>
+    </aside>
+  </div>
+</div>
+<input id="fileInput" type="file" accept=".stl,model/stl,application/sla" />
+<script type="module">
+import * as THREE from "three";
+import { OrbitControls } from "three/addons/controls/OrbitControls.js";
+import { STLLoader } from "three/addons/loaders/STLLoader.js";
+
+const canvas=document.querySelector("#viewport"),stage=document.querySelector("#stage");
+const renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+renderer.setSize(stage.clientWidth,stage.clientHeight,false);
+renderer.outputColorSpace=THREE.SRGBColorSpace;
+renderer.toneMapping=THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure=1.15;
+const scene=new THREE.Scene();
+const camera=new THREE.PerspectiveCamera(42,stage.clientWidth/stage.clientHeight,.01,100000);
+camera.position.set(5,4,6);
+const controls=new OrbitControls(camera,renderer.domElement);
+controls.enableDamping=true;controls.dampingFactor=.07;controls.screenSpacePanning=true;
+scene.add(new THREE.HemisphereLight(0xb8d9ff,0x253247,2.1));
+const key=new THREE.DirectionalLight(0xffffff,2.4);key.position.set(5,8,6);scene.add(key);
+const fill=new THREE.DirectionalLight(0x5a9ddd,1.1);fill.position.set(-6,2,-5);scene.add(fill);
+const grid=new THREE.GridHelper(20,20,0x36516d,0x20354b);grid.position.y=-.015;scene.add(grid);
+const axes=new THREE.AxesHelper(2.5);scene.add(axes);
+let model=null,modelMaterial=null,wire=false,modelSize=1;
+const loader=new STLLoader();
+const $=id=>document.getElementById(id);
+function setStatus(message,ok=false){$("statusText").textContent=message;$("statusDot").style.background=ok?"#69c99a":"#d8a95b";}
+function setButtons(enabled){["fitBtn","wireBtn","resetBtn"].forEach(id=>$(id).disabled=!enabled);}
+function formatNumber(n){if(!Number.isFinite(n))return "—";return n.toLocaleString("en-US",{maximumFractionDigits:4});}
+function fitModel(){
+ if(!model)return;
+ const box=new THREE.Box3().setFromObject(model),size=box.getSize(new THREE.Vector3()),center=box.getCenter(new THREE.Vector3());
+ const maxDim=Math.max(size.x,size.y,size.z)||1;
+ const fov=camera.fov*Math.PI/180;
+ let distance=Math.abs(maxDim/2/Math.tan(fov/2))*1.8;
+ camera.position.copy(center).add(new THREE.Vector3(distance*.85,distance*.65,distance));
+ camera.near=Math.max(maxDim/1000,.001);camera.far=Math.max(maxDim*100,100);camera.updateProjectionMatrix();
+ controls.target.copy(center);controls.minDistance=maxDim*.015;controls.maxDistance=maxDim*80;controls.update();
+ grid.position.y=box.min.y;grid.scale.setScalar(Math.max(1,maxDim/20));
+ axes.scale.setScalar(Math.max(1,maxDim/2.5));
+ modelSize=maxDim;
+}
+function clearModel(){if(model){scene.remove(model);model.geometry.dispose();model.material.dispose();model=null;}}
+function loadFile(file){
+ if(!file)return;
+ if(!file.name.toLowerCase().endsWith(".stl")){setStatus("UNSUPPORTED FILE — CHOOSE STL");return;}
+ setStatus("READING "+file.name.toUpperCase());
+ const reader=new FileReader();
+ reader.onerror=()=>setStatus("FILE READ FAILED");
+ reader.onload=()=>{
+  try{
+   const geometry=loader.parse(reader.result);
+   if(!geometry.attributes.position||geometry.attributes.position.count<3)throw new Error("No triangle geometry found");
+   geometry.computeVertexNormals();geometry.computeBoundingBox();geometry.computeBoundingSphere();
+   const center=geometry.boundingBox.getCenter(new THREE.Vector3());
+   geometry.translate(-center.x,-center.y,-center.z);
+   const size=geometry.boundingBox.getSize(new THREE.Vector3());
+   const material=new THREE.MeshStandardMaterial({color:0x79b9ed,metalness:.38,roughness:.36,side:THREE.DoubleSide});
+   clearModel();model=new THREE.Mesh(geometry,material);scene.add(model);modelMaterial=material;wire=false;
+   $("wireBtn").textContent="Wireframe";
+   $("emptyState").style.display="none";
+   $("fileName").textContent=file.name;$("fileType").textContent=(file.size/1024/1024).toFixed(2)+" MB · STL mesh";
+   $("triangles").textContent=formatNumber(geometry.attributes.position.count/3);
+   $("vertices").textContent=formatNumber(geometry.attributes.position.count);
+   $("dimX").textContent=formatNumber(size.x);$("dimY").textContent=formatNumber(size.y);$("dimZ").textContent=formatNumber(size.z);
+   setButtons(true);fitModel();setStatus("GEOMETRY LOADED",true);
+  }catch(error){console.error(error);setStatus("STL PARSE FAILED — CHECK FILE");}
+ };
+ reader.readAsArrayBuffer(file);
+}
+function openPicker(){$("fileInput").click();}
+$("openBtn").addEventListener("click",openPicker);$("mobileOpenBtn").addEventListener("click",openPicker);$("emptyOpenBtn").addEventListener("click",openPicker);
+$("fileInput").addEventListener("change",e=>{loadFile(e.target.files[0]);e.target.value="";});
+$("fitBtn").addEventListener("click",fitModel);
+$("resetBtn").addEventListener("click",()=>{if(model){fitModel();controls.update();}});
+$("wireBtn").addEventListener("click",()=>{if(!model)return;wire=!wire;model.material.wireframe=wire;$("wireBtn").textContent=wire?"Solid view":"Wireframe";});
+$("gridToggle").addEventListener("change",e=>grid.visible=e.target.checked);
+$("axesToggle").addEventListener("change",e=>axes.visible=e.target.checked);
+["dragenter","dragover"].forEach(type=>stage.addEventListener(type,e=>{e.preventDefault();stage.classList.add("dragging");}));
+["dragleave","drop"].forEach(type=>stage.addEventListener(type,e=>{e.preventDefault();stage.classList.remove("dragging");}));
+stage.addEventListener("drop",e=>loadFile(e.dataTransfer.files[0]));
+const resize=new ResizeObserver(()=>{const w=stage.clientWidth,h=stage.clientHeight;if(!w||!h)return;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();});
+resize.observe(stage);
+function animate(){requestAnimationFrame(animate);controls.update();renderer.render(scene,camera);}
+animate();$("renderText").textContent="WEBGL VIEWPORT READY";
+</script>
 </body>
 </html>
