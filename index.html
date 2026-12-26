@@ -96,6 +96,7 @@
       <button class="toolbtn primary" id="runCfdBtn" style="width:100%" disabled>Run 3D CFD</button>
       <div class="cfd-readout" id="cfdReadout"><b>Solver not started</b>Import a closed, watertight STL mesh, set the inlet conditions, then run the experimental 3D lattice-Boltzmann solver.</div>
       <div id="cfdMetrics" style="display:none">
+        <div class="stat"><span>Display field</span><strong><select id="fieldSelect" style="background:#101c2b;color:#d6e7f7;border:1px solid #30475e;border-radius:5px;padding:5px"><option value="velocity">Velocity magnitude</option><option value="pressure">Pressure coefficient (Cp)</option></select></strong></div>
         <div class="cfd-metric"><span>Peak velocity</span><strong id="peakVelocity">—</strong></div>
         <div class="cfd-metric"><span>Iterations</span><strong>850</strong></div>
         <div class="cfd-metric"><span>Grid</span><strong>44 × 28 × 28</strong></div>
@@ -246,17 +247,19 @@ function runCFD(){
 }
 function renderCFDResults(r){
  clearCfdVisuals();const group=new THREE.Group();cfdResultGroup=group;scene.add(group);
- const {nx,ny,nz,xmin,ymin,zmin,sx,sy,sz,velocity,mask}=r;
- const pts=[],cols=[];
+ const {nx,ny,nz,xmin,ymin,zmin,sx,sy,sz,velocity,cp,mask}=r;
+ const pts=[],vcols=[],pcols=[];
  const color=new THREE.Color();
  for(let z=1;z<nz-1;z+=1)for(let y=1;y<ny-1;y+=1)for(let x=1;x<nx-1;x+=1){
   const n=(z*ny+y)*nx+x;if(!mask[n]||((x+y+z)%2))continue;
   const vx=velocity[3*n],vy=velocity[3*n+1],vz=velocity[3*n+2],v=Math.hypot(vx,vy,vz);
   pts.push(xmin+x*sx,ymin+y*sy,zmin+z*sz);
-  const t=Math.min(1,v/Math.max(r.maxVelocity,1));color.setHSL(.62-.58*t,.88,.52);cols.push(color.r,color.g,color.b);
+  const t=Math.min(1,v/Math.max(r.maxVelocity,1));color.setHSL(.62-.58*t,.88,.52);vcols.push(color.r,color.g,color.b);
+  const pressureT=Math.max(0,Math.min(1,(cp[n]+1.5)/3));color.setHSL(.68-.68*pressureT,.9,.52);pcols.push(color.r,color.g,color.b);
  }
- const pg=new THREE.BufferGeometry();pg.setAttribute("position",new THREE.Float32BufferAttribute(pts,3));pg.setAttribute("color",new THREE.Float32BufferAttribute(cols,3));
- group.add(new THREE.Points(pg,new THREE.PointsMaterial({size:Math.max(sx,sy,sz)*.19,vertexColors:true,transparent:true,opacity:.88,sizeAttenuation:true})));
+ const pg=new THREE.BufferGeometry();pg.setAttribute("position",new THREE.Float32BufferAttribute(pts,3));pg.setAttribute("color",new THREE.Float32BufferAttribute(vcols,3));
+ const velocityPoints=new THREE.Points(pg,new THREE.PointsMaterial({size:Math.max(sx,sy,sz)*.19,vertexColors:true,transparent:true,opacity:.88,sizeAttenuation:true}));group.add(velocityPoints);
+ const pressureGeometry=pg.clone();pressureGeometry.setAttribute("color",new THREE.Float32BufferAttribute(pcols,3));const pressurePoints=new THREE.Points(pressureGeometry,new THREE.PointsMaterial({size:Math.max(sx,sy,sz)*.19,vertexColors:true,transparent:true,opacity:.9,sizeAttenuation:true}));pressurePoints.visible=false;group.add(pressurePoints);group.userData.velocityPoints=velocityPoints;group.userData.pressurePoints=pressurePoints;
  const lineGroup=new THREE.Group();group.add(lineGroup);group.userData.lineGroup=lineGroup;
  function sample(x,y,z){
   const ix=Math.round((x-xmin)/sx),iy=Math.round((y-ymin)/sy),iz=Math.round((z-zmin)/sz);
@@ -277,11 +280,13 @@ function renderCFDResults(r){
   if(arr.length>6){const g=new THREE.BufferGeometry();g.setAttribute("position",new THREE.Float32BufferAttribute(arr,3));lineGroup.add(new THREE.Line(g,new THREE.LineBasicMaterial({color:0xd7f1ff,transparent:true,opacity:.8}))); }
  }
  $("streamToggle").checked=true;
+ $("fieldSelect").value="velocity";
 }
 $("runCfdBtn").addEventListener("click",runCFD);
 $("runCfdTopBtn").addEventListener("click",runCFD);
 $("cfdModule").addEventListener("click",runCFD);
 $("streamToggle").addEventListener("change",e=>{if(cfdResultGroup&&cfdResultGroup.userData.lineGroup)cfdResultGroup.userData.lineGroup.visible=e.target.checked;});
+$("fieldSelect").addEventListener("change",e=>{if(!cfdResultGroup)return;const pressure=e.target.value==="pressure";cfdResultGroup.userData.velocityPoints.visible=!pressure;cfdResultGroup.userData.pressurePoints.visible=pressure;$("viewLabel").innerHTML=pressure?"CFD RESULTS / PRESSURE COEFFICIENT":"CFD RESULTS / VELOCITY FIELD";});
 
 const resize=new ResizeObserver(()=>{const w=stage.clientWidth,h=stage.clientHeight;if(!w||!h)return;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();});
 resize.observe(stage);
